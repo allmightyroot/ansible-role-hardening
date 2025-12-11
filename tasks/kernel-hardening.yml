@@ -1,0 +1,17 @@
+---
+- name: Configure kernel security parameters
+  sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    state: present
+    sysctl_set: yes
+    reload: yes
+  loop: "{{ hardening_kernel_params }}"
+
+- name: Ensure sysctl changes persist across reboots
+  lineinfile:
+    path: /etc/sysctl.d/99-hardening.conf
+    line: "{{ item.name }}={{ item.value }}"
+    create: yes
+    mode: '0644'
+  loop: "{{ hardening_kernel_params }}"
