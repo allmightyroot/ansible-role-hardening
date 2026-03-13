@@ -1,4 +1,10 @@
 ---
+- name: Ensure /run/sshd exists for sshd config validation
+  file:
+    path: /run/sshd
+    state: directory
+    mode: '0755'
+
 - name: Configure SSH daemon security settings
   lineinfile:
     path: /etc/ssh/sshd_config
