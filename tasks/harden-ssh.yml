@@ -17,27 +17,32 @@
     - { key: 'PermitRootLogin', value: "{{ hardening_ssh_permit_root_login }}" }
     - { key: 'PubkeyAuthentication', value: "{{ 'yes' if hardening_ssh_pubkey_authentication else 'no' }}" }
     - { key: 'PermitEmptyPasswords', value: "{{ 'yes' if hardening_ssh_permit_empty_passwords else 'no' }}" }
-    - { key: 'ChallengeResponseAuthentication', value: "{{ 'yes' if hardening_ssh_challenge_response_auth else 'no' }}" }
+    - { key: 'KbdInteractiveAuthentication', value: "{{ 'yes' if hardening_ssh_challenge_response_auth else 'no' }}" }
     - { key: 'X11Forwarding', value: "{{ 'yes' if hardening_ssh_x11_forwarding else 'no' }}" }
     - { key: 'MaxAuthTries', value: "{{ hardening_ssh_max_auth_tries }}" }
     - { key: 'ClientAliveInterval', value: "{{ hardening_ssh_client_alive_interval }}" }
     - { key: 'ClientAliveCountMax', value: "{{ hardening_ssh_client_alive_count_max }}" }
   notify: restart sshd
 
+- name: Remove all existing HostKey entries from sshd_config
+  replace:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?HostKey .*$"
+    replace: ""
+  notify: restart sshd
+
 - name: Configure SSH to use ed25519 only (host keys)
   lineinfile:
     path: /etc/ssh/sshd_config
-    regexp: "^#?HostKey"
     line: "HostKey /etc/ssh/ssh_host_ed25519_key"
-    state: present
     validate: '/usr/sbin/sshd -t -f %s'
   notify: restart sshd
 
 - name: Configure SSH to accept ed25519 only (client keys)
   lineinfile:
     path: /etc/ssh/sshd_config
-    regexp: "^#?PubkeyAcceptedKeyTypes"
-    line: "PubkeyAcceptedKeyTypes ssh-ed25519,ssh-ed25519-cert-v01@openssh.com"
+    regexp: "^#?(?:PubkeyAcceptedKeyTypes|PubkeyAcceptedAlgorithms)"
+    line: "PubkeyAcceptedAlgorithms ssh-ed25519,ssh-ed25519-cert-v01@openssh.com"
     state: present
     validate: '/usr/sbin/sshd -t -f %s'
   notify: restart sshd
