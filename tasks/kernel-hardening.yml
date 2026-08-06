@@ -1,17 +1,17 @@
 ---
 - name: Configure kernel security parameters
-  sysctl:
+  ansible.posix.sysctl:
     name: "{{ item.name }}"
     value: "{{ item.value }}"
     state: present
-    sysctl_set: yes
-    reload: yes
+    sysctl_set: true
+    reload: true
   loop: "{{ hardening_kernel_params }}"
 
 - name: Ensure sysctl changes persist across reboots
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /etc/sysctl.d/99-hardening.conf
     line: "{{ item.name }}={{ item.value }}"
-    create: yes
+    create: true
     mode: '0644'
   loop: "{{ hardening_kernel_params }}"

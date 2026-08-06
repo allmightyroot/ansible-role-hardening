@@ -2,11 +2,11 @@
 # tasks file for hardening
 
 - name: Harden SSH configuration
-  include_tasks: harden-ssh.yml
+  ansible.builtin.include_tasks: harden-ssh.yml
 
 - name: Configure kernel security parameters
-  include_tasks: kernel-hardening.yml
+  ansible.builtin.include_tasks: kernel-hardening.yml
 
 - name: Set secure file permissions
-  include_tasks: file-permissions.yml
+  ansible.builtin.include_tasks: file-permissions.yml
   when: hardening_set_file_permissions | bool

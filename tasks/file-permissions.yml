@@ -1,6 +1,6 @@
 ---
 - name: Set secure permissions on sensitive files
-  file:
+  ansible.builtin.file:
     path: "{{ item.path }}"
     owner: "{{ item.owner | default('root') }}"
     group: "{{ item.group | default('root') }}"
@@ -13,15 +13,15 @@
     - { path: '/etc/gshadow', mode: '0640', group: 'shadow' }
     - { path: '/boot/grub/grub.cfg', mode: '0600' }
   when: item.path is exists
-  ignore_errors: yes
+  failed_when: false
 
 - name: Find world-writable files
-  shell: find / -xdev -type f -perm -0002 ! -path "/proc/*" ! -path "/sys/*" 2>/dev/null
+  ansible.builtin.shell: find / -xdev -type f -perm -0002 ! -path "/proc/*" ! -path "/sys/*" 2>/dev/null
   register: world_writable_files
   changed_when: false
   failed_when: false
 
 - name: Report world-writable files
-  debug:
+  ansible.builtin.debug:
     msg: "WARNING: World-writable files found: {{ world_writable_files.stdout_lines }}"
   when: world_writable_files.stdout_lines | length > 0
